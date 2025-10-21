@@ -1,0 +1,41 @@
+version: "3"
+
+services:
+  app:
+    image: mattermost/focalboard
+    container_name: focalboard
+    ports:
+      - "8081:8000"
+    environment:
+      - FOCALBOARD_PORT=8000
+      - FOCALBOARD_DBTYPE=sqlite3
+      - FOCALBOARD_DBPATH=/var/lib/focalboard/focalboard.db
+      - FOCALBOARD_BIND_ADDRESS=0.0.0.0
+    command: >
+      sh -c "
+      /opt/focalboard/bin/focalboard-server --create-user
+      --email yahya@example.com
+      --password cd677919
+      --username yahya ||
+      true &&
+      /opt/focalboard/bin/focalboard-server
+      "
+    volumes:
+      - focalboard_data:/var/lib/focalboard
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  tests:
+    build: .
+    container_name: playwright-tests
+    environment:
+      - BASE_URL=http://focalboard:8000
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  focalboard_data:

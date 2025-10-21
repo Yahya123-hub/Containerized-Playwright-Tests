@@ -1,0 +1,21 @@
+# Use official Playwright image with browsers
+FROM mcr.microsoft.com/playwright:v1.56.0-jammy
+
+# Set working directory
+WORKDIR /tests
+
+# Copy package files first (for caching)
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy all test files
+COPY . .
+
+# Environment vars
+ENV BASE_URL=http://app:8000
+ENV CI=true
+
+# Run Playwright tests
+CMD ["npx", "playwright", "test"]
